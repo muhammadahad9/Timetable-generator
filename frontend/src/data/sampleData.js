@@ -47,25 +47,37 @@ export const sampleInvigilators = [
   { id: 'I8', name: 'Ms. Hira Javed', department: 'Math' },
 ];
 
-function buildStudents(courses, count) {
+// Students belong to a year cohort and mostly take that year's courses,
+// with the occasional repeat from another year (like real enrolment data).
+const COHORTS = [
+  ['CS101', 'MT101', 'EN101', 'PK101'],
+  ['CS201', 'MT201', 'SE210', 'MT205'],
+  ['CS301', 'CS305', 'CS310', 'CS320', 'SE315'],
+  ['CS330', 'AI350', 'AI360'],
+];
+
+function buildStudents(count) {
   const rand = rng(42);
   const students = [];
   for (let i = 1; i <= count; i++) {
-    const n = 3 + Math.floor(rand() * 3); // 3-5 courses each
-    const picked = new Set();
-    while (picked.size < n) {
-      picked.add(courses[Math.floor(rand() * courses.length)].id);
+    const year = (i - 1) % COHORTS.length;
+    const own = COHORTS[year].filter(() => rand() < 0.85);
+    if (own.length === 0) own.push(COHORTS[year][0]);
+    if (rand() < 0.15) {
+      const other = COHORTS[(year + 1 + Math.floor(rand() * 3)) % COHORTS.length];
+      const repeat = other[Math.floor(rand() * other.length)];
+      if (!own.includes(repeat)) own.push(repeat);
     }
     students.push({
       id: `S${String(i).padStart(3, '0')}`,
       name: `Student ${i}`,
-      courses: [...picked],
+      courses: own,
     });
   }
   return students;
 }
 
-export const sampleStudents = buildStudents(sampleCourses, 150);
+export const sampleStudents = buildStudents(360);
 
 export const samplePeriod = {
   startDate: '2027-01-11',
