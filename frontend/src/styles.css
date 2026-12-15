@@ -1,0 +1,106 @@
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --border: #e3e6eb;
+  --text: #1c2430;
+  --muted: #6b7686;
+  --primary: #2f5bea;
+  --primary-soft: #e8eeff;
+  --danger: #d63c3c;
+  --danger-soft: #fdecec;
+  --warn: #c7820a;
+  --warn-soft: #fff5e0;
+  --ok: #1f9d63;
+  --ok-soft: #e4f6ed;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.1rem; }
+code { background: var(--primary-soft); padding: 1px 6px; border-radius: 4px; }
+
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  background: #141b2d; color: #cdd3df; display: flex; flex-direction: column;
+  padding: 20px 14px; position: sticky; top: 0; height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 24px; }
+.brand strong { display: block; color: #fff; font-size: 0.95rem; }
+.brand small { color: #8a93a6; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 9px; background: var(--primary);
+  color: #fff; display: grid; place-items: center; font-weight: 700;
+}
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; background: none; border: 0;
+  color: inherit; text-align: left; padding: 10px 12px; border-radius: 8px;
+  font: inherit; font-size: 0.92rem; cursor: pointer;
+}
+.nav-item:hover { background: #1f2840; color: #fff; }
+.nav-item.active { background: var(--primary); color: #fff; }
+.nav-icon { width: 18px; text-align: center; }
+.sidebar-foot { margin-top: auto; font-size: 0.75rem; color: #6c768a; padding: 0 8px; }
+
+/* Content */
+.content { padding: 28px 36px 48px; max-width: 1280px; width: 100%; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.page-header p { margin: 4px 0 0; }
+.page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.muted { color: var(--muted); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px;
+}
+.card + .card { margin-top: 16px; }
+.card.empty { text-align: center; color: var(--muted); padding: 48px 20px; }
+.grid { display: grid; gap: 16px; }
+
+/* Controls */
+.btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+.btn:hover { border-color: #c5cbd5; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: #2549c4; }
+.btn.danger { color: var(--danger); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+input, select {
+  font: inherit; font-size: 0.9rem; padding: 7px 10px; border: 1px solid var(--border);
+  border-radius: 8px; background: #fff; color: var(--text);
+}
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+tbody tr:hover { background: #fafbfc; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.danger { background: var(--danger-soft); color: var(--danger); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .content { padding: 20px; }
+}
+@media print {
+  .sidebar, .page-actions, .no-print { display: none !important; }
+  .app { display: block; }
+  .card { box-shadow: none; }
+}
