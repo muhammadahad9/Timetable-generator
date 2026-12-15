@@ -1,0 +1,21 @@
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px;
+}
+.stat-label { color: var(--muted); font-size: 0.82rem; }
+.stat-value { font-size: 1.7rem; font-weight: 600; }
+.stat-hint { color: var(--muted); font-size: 0.8rem; }
+.stat-card.tone-danger .stat-value { color: var(--danger); }
+.stat-card.tone-ok .stat-value { color: var(--ok); }
+.stat-card.tone-warn .stat-value { color: var(--warn); }
+
+.bar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bar-list li { display: grid; grid-template-columns: 120px 1fr 70px; align-items: center; gap: 10px; font-size: 0.86rem; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: 8px; background: #eef0f4; border-radius: 999px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 999px; }
+.bar-fill.primary { background: var(--primary); }
+.bar-fill.ok { background: var(--ok); }
+.bar-fill.warn { background: var(--warn); }
+.bar-value { text-align: right; font-weight: 600; }
+.bar-value small { color: var(--muted); font-weight: 400; }
