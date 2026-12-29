@@ -3,6 +3,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import { useData } from '../context/DataContext.jsx';
 import { buildConflictGraph } from '../lib/scheduler.js';
 import { enrolmentCounts } from '../data/sampleData.js';
+import { formatDay } from '../lib/constraints.js';
 import './Generate.css';
 
 const ALGORITHMS = [
@@ -25,8 +26,46 @@ function Sparkline({ values }) {
   );
 }
 
+/** One row per exam in every day and time slot, with its rooms and invigilators. */
+function Sessions({ data, schedule }) {
+  const { period } = data;
+  const names = (list, ids) => ids.map((id) => list.find((x) => x.id === id)?.name || id).join(', ');
+  const rows = [];
+  for (let day = 0; day < period.days; day++) {
+    period.slots.forEach((time, slot) => {
+      const exams = schedule.filter((e) => e.day === day && e.slot === slot);
+      for (const e of exams.length ? exams : [null]) {
+        rows.push(
+          <tr key={`${day}-${slot}-${e?.courseId}`}>
+            <td>{formatDay(period, day)}</td>
+            <td>{time}</td>
+            {e ? (
+              <>
+                <td>{e.courseId}</td>
+                <td>{names(data.rooms, e.rooms)}</td>
+                <td>{names(data.invigilators, e.invigilators)}</td>
+              </>
+            ) : (
+              <td colSpan="3" className="muted">Free (no exam)</td>
+            )}
+          </tr>
+        );
+      }
+    });
+  }
+  return (
+    <section className="card sessions">
+      <h2>Sessions</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Time</th><th>Course</th><th>Room</th><th>Teacher (invigilator)</th></tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+    </section>
+  );
+}
+
 export default function Generate({ navigate }) {
-  const { data, setPeriod, generate, lastRun } = useData();
+  const { data, schedule, setPeriod, generate, lastRun } = useData();
   const [algorithm, setAlgorithm] = useState('dsatur');
   const [iterations, setIterations] = useState(400);
   const [running, setRunning] = useState(false);
@@ -64,6 +103,12 @@ export default function Generate({ navigate }) {
     setPeriod({ ...period, slots });
   };
 
+  // Adding or removing a slot rebuilds the sessions, rooms and invigilators.
+  const changeSlots = (slots) => {
+    setPeriod({ ...period, slots });
+    run();
+  };
+
   const stats = result || lastRun?.stats;
 
   return (
@@ -90,10 +135,10 @@ export default function Generate({ navigate }) {
             {period.slots.map((s, i) => (
               <div key={i} className="slot-row">
                 <input value={s} onChange={(e) => updateSlot(i, e.target.value)} />
-                <button className="btn" disabled={period.slots.length <= 1} onClick={() => setPeriod({ ...period, slots: period.slots.filter((_, j) => j !== i) })}>Remove</button>
+                <button className="btn" disabled={period.slots.length <= 1} onClick={() => changeSlots(period.slots.filter((_, j) => j !== i))}>Remove</button>
               </div>
             ))}
-            <button className="btn" onClick={() => setPeriod({ ...period, slots: [...period.slots, '18:00 - 20:00'] })}>Add slot</button>
+            <button className="btn" onClick={() => changeSlots([...period.slots, '18:00 - 20:00'])}>Add slot</button>
           </div>
 
           <h2 className="section-gap">Algorithm</h2>
@@ -152,6 +197,8 @@ export default function Generate({ navigate }) {
           <Sparkline values={stats.history} />
         </section>
       )}
+
+      <Sessions data={data} schedule={schedule} />
     </>
   );
 }
