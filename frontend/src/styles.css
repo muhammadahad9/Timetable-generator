@@ -109,3 +109,7 @@ tbody tr:hover { background: #fafbfc; }
 .api-error { position: fixed; right: 16px; bottom: 16px; z-index: 20; max-width: 420px; padding: 10px 14px;
   border-radius: 8px; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
 .sessions { margin-top: 16px; overflow-x: auto; }
+.picker { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.pick { display: flex; gap: 4px; }
+.pick .btn { padding: 4px 8px; }
+.conflict-list { background: var(--danger-soft); color: var(--danger); border-radius: 8px; padding: 10px 10px 10px 28px; }

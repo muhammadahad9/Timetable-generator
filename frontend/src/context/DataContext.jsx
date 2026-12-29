@@ -83,7 +83,10 @@ export function DataProvider({ children }) {
     /** Throws if the backend cannot build a timetable. */
     generate: (options) => run(() => api.generate(options)),
     moveExam: (courseId, day, slot) => run(() => api.move(courseId, day, slot)).catch(report_),
-    setSchedule: (schedule) => run(() => api.saveSchedule(schedule)).catch(report_),
+    setSchedule: (schedule) => {
+      apply({ ...latest.current, schedule }); // show the change at once, then save it
+      return run(() => api.saveSchedule(schedule)).catch(report_);
+    },
     /** Replace one collection: 'courses' | 'rooms' | 'invigilators' | 'students' */
     setCollection: (key, items) => editData((d) => ({ ...d, [key]: items })),
     setPeriod: (period) => editData((d) => ({ ...d, period })),

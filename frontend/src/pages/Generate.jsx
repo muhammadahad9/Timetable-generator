@@ -26,10 +26,38 @@ function Sparkline({ values }) {
   );
 }
 
+/** A dropdown for every assigned room or teacher, plus one to add another. */
+function Picker({ label, options, chosen, onChange }) {
+  const free = options.filter((o) => !chosen.includes(o.id));
+  return (
+    <div className="picker">
+      {chosen.map((id, i) => (
+        <span key={id} className="pick">
+          <select aria-label={label} value={id} onChange={(e) => onChange(chosen.map((c, j) => (j === i ? e.target.value : c)))}>
+            {options.filter((o) => o.id === id || !chosen.includes(o.id)).map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}
+          </select>
+          {chosen.length > 1 && <button className="btn" title={`Remove ${label}`} onClick={() => onChange(chosen.filter((c) => c !== id))}>✕</button>}
+        </span>
+      ))}
+      {free.length > 0 && (
+        <select aria-label={`Add ${label}`} value="" onChange={(e) => onChange([...chosen, e.target.value])}>
+          <option value="">+ Add {label}</option>
+          {free.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}
+        </select>
+      )}
+    </div>
+  );
+}
+
 /** One row per exam in every day and time slot, with its rooms and invigilators. */
-function Sessions({ data, schedule }) {
+function Sessions({ data, schedule, report, onChange }) {
   const { period } = data;
-  const names = (list, ids) => ids.map((id) => list.find((x) => x.id === id)?.name || id).join(', ');
+  const rooms = data.rooms.map((r) => ({ id: r.id, text: `${r.name} (${r.capacity} seats)` }));
+  const teachers = data.invigilators.map((t) => ({ id: t.id, text: t.name }));
+  const seats = enrolmentCounts(data);
+  const update = (exam, change) => onChange(schedule.map((e) => (e.courseId === exam.courseId ? { ...e, ...change } : e)));
+  // Invigilator clash messages carry ids; show the teacher's name instead.
+  const readable = (text) => data.invigilators.reduce((t, i) => t.replace(`Invigilator ${i.id} `, `${i.name} `), text);
   const rows = [];
   for (let day = 0; day < period.days; day++) {
     period.slots.forEach((time, slot) => {
@@ -41,9 +69,9 @@ function Sessions({ data, schedule }) {
             <td>{time}</td>
             {e ? (
               <>
-                <td>{e.courseId}</td>
-                <td>{names(data.rooms, e.rooms)}</td>
-                <td>{names(data.invigilators, e.invigilators)}</td>
+                <td>{e.courseId}<div className="muted">{seats[e.courseId] || 0} students</div></td>
+                <td><Picker label="room" options={rooms} chosen={e.rooms} onChange={(ids) => update(e, { rooms: ids })} /></td>
+                <td><Picker label="teacher" options={teachers} chosen={e.invigilators} onChange={(ids) => update(e, { invigilators: ids })} /></td>
               </>
             ) : (
               <td colSpan="3" className="muted">Free (no exam)</td>
@@ -56,6 +84,10 @@ function Sessions({ data, schedule }) {
   return (
     <section className="card sessions">
       <h2>Sessions</h2>
+      <p className="muted">Rooms and teachers are allotted automatically. Pick from a list to change them.</p>
+      {report.hard.length > 0 && (
+        <ul className="conflict-list">{report.hard.map((v, i) => <li key={i}>{readable(v.message)}</li>)}</ul>
+      )}
       <table>
         <thead><tr><th>Date</th><th>Time</th><th>Course</th><th>Room</th><th>Teacher (invigilator)</th></tr></thead>
         <tbody>{rows}</tbody>
@@ -65,7 +97,7 @@ function Sessions({ data, schedule }) {
 }
 
 export default function Generate({ navigate }) {
-  const { data, schedule, setPeriod, generate, lastRun } = useData();
+  const { data, schedule, report, setSchedule, setPeriod, generate, lastRun } = useData();
   const [algorithm, setAlgorithm] = useState('dsatur');
   const [iterations, setIterations] = useState(400);
   const [running, setRunning] = useState(false);
@@ -198,7 +230,7 @@ export default function Generate({ navigate }) {
         </section>
       )}
 
-      <Sessions data={data} schedule={schedule} />
+      <Sessions data={data} schedule={schedule} report={report} onChange={setSchedule} />
     </>
   );
 }
