@@ -44,6 +44,20 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
+## Logins
+
+| Role | ID | Default password |
+|---|---|---|
+| Admin | `admin` | `Admin@123` |
+| Student | student ID, e.g. `S001` | `Student@123` |
+
+Students must change the default password on first login. The admin should change
+theirs too (Change Password). Forgotten admin password:
+`cd backend && ../.venv/bin/python -m app.auth`
+
+Passwords are stored hashed. This is a local project setup: put it behind HTTPS
+and change the defaults before hosting it online.
+
 API documentation: http://localhost:8000/docs
 
 Tests: `pip install -r backend/requirements-dev.txt && python -m pytest backend`
@@ -56,6 +70,7 @@ backend/app/
   scheduler.py    conflict graph, DSATUR / Welsh-Powell, rooms, invigilators, hill climbing
   constraints.py  hard/soft constraint checker
   store.py        SQLite persistence
+  auth.py         logins, sessions, passwords and student requests
   seed.json       sample institutional data
 frontend/src/
   components/   shared UI

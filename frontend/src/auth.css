@@ -1,0 +1,55 @@
+/* Login, student portal and admin welcome banner. */
+.login-page { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
+.login-page.single { grid-template-columns: 1fr; place-items: center; padding: 24px; background: linear-gradient(135deg, #141b2d, #2f5bea); }
+.login-art { background: linear-gradient(140deg, #141b2d 0%, #24346b 55%, #2f5bea 100%); color: #dbe3ff; padding: 64px; display: flex; flex-direction: column; justify-content: center; }
+.login-art h1 { color: #fff; font-size: 2.4rem; margin: 24px 0 12px; line-height: 1.15; }
+.login-art p { max-width: 440px; line-height: 1.6; }
+.login-art ul { list-style: none; padding: 0; line-height: 2.1; }
+.login-art li::before { content: '✓'; margin-right: 10px; color: #7ee2a8; }
+.login-side { display: grid; place-items: center; padding: 32px 20px; }
+.login-card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 20px 45px rgba(20, 27, 45, 0.12); padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+.login-card input { width: 100%; }
+.role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg); border-radius: 10px; }
+.role-switch button { border: 0; background: none; padding: 8px; border-radius: 8px; font: inherit; cursor: pointer; }
+.role-switch button.active { background: var(--surface); font-weight: 600; box-shadow: var(--shadow); color: var(--primary); }
+.password-row { display: flex; gap: 6px; }
+.btn.wide { width: 100%; padding: 11px; }
+.link { border: 0; background: none; color: var(--primary); cursor: pointer; font: inherit; }
+.login-error { margin: 0; color: var(--danger); background: var(--danger-soft); padding: 8px 10px; border-radius: 8px; font-size: 0.88rem; }
+.password-form { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.narrow { max-width: 420px; }
+textarea { font: inherit; font-size: 0.9rem; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
+
+.hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 24px 28px; margin-bottom: 20px; border-radius: 16px; color: #fff; background: linear-gradient(120deg, #24346b, #2f5bea 70%, #6a5cf0); }
+.hero h2 { font-size: 1.5rem; }
+.hero p { margin: 4px 0 0; opacity: 0.85; }
+.hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.hero-actions button { border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14); color: #fff; padding: 9px 16px; border-radius: 9px; font: inherit; cursor: pointer; }
+.hero-count { background: #fff; color: var(--primary); border-radius: 999px; padding: 0 7px; margin-left: 8px; font-weight: 700; }
+.next-exam { display: flex; flex-direction: column; background: rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 18px; }
+.next-exam strong { font-size: 1.1rem; }
+
+.portal-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 24px; background: #141b2d; }
+.portal-top nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.portal-top nav button { border: 0; background: none; color: #cdd3df; padding: 8px 14px; border-radius: 8px; font: inherit; cursor: pointer; }
+.portal-top nav button.active { background: var(--primary); color: #fff; }
+.portal-body { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+.portal-body .card + .card { margin-top: 16px; }
+
+.notice { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--warn-soft); color: #7a5006; border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
+.request { margin-bottom: 14px; }
+.request input { width: 100%; }
+.request-head { display: flex; justify-content: space-between; gap: 10px; }
+.request-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.reply { background: var(--primary-soft); padding: 8px 12px; border-radius: 8px; }
+.sidebar-foot .nav-item { width: 100%; margin-top: 6px; color: #cdd3df; }
+.sidebar-foot strong { color: #fff; }
+
+@media (max-width: 860px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-art { padding: 32px 24px; }
+  .login-art ul { display: none; }
+}
+@media print { .portal .hero { display: none; } }
+.print-only { display: none; }
+@media print { .print-only { display: inline; } }

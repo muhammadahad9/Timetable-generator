@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { api } from '../lib/api.js';
 import PageHeader from '../components/PageHeader.jsx';
 import StatCard, { ScoreRing, BarList } from '../components/StatCard.jsx';
 import { useData } from '../context/DataContext.jsx';
@@ -9,6 +10,10 @@ import './Dashboard.css';
 export default function Dashboard({ navigate }) {
   const { data, schedule, report, lastRun } = useData();
   const { period } = data;
+  const [openRequests, setOpenRequests] = useState(0);
+  useEffect(() => {
+    api.requests().then((list) => setOpenRequests(list.filter((r) => r.status === 'Open').length)).catch(() => {});
+  }, []);
   const enrolment = useMemo(() => enrolmentCounts(data), [data]);
 
   const perDay = useMemo(() => {
@@ -49,6 +54,23 @@ export default function Dashboard({ navigate }) {
 
   return (
     <>
+      <section className="hero">
+        <div>
+          <h2>Welcome, Admin</h2>
+          <p>
+            {data.students.length} students · {data.courses.length} courses ·{' '}
+            {openRequests ? `${openRequests} student request${openRequests > 1 ? 's' : ''} waiting` : 'no open student requests'}
+          </p>
+        </div>
+        <div className="hero-actions">
+          <button onClick={() => navigate('data')}>Manage data</button>
+          <button onClick={() => navigate('timetable')}>Timetable</button>
+          <button onClick={() => navigate('requests')}>
+            Requests{openRequests > 0 && <span className="hero-count">{openRequests}</span>}
+          </button>
+        </div>
+      </section>
+
       <PageHeader
         title="Dashboard"
         subtitle={lastRun ? `Last generated ${new Date(lastRun.at).toLocaleString()} with ${lastRun.algorithm === 'dsatur' ? 'DSATUR' : 'Welsh-Powell'}` : 'Showing the sample timetable. Generate one to see real results.'}

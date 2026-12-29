@@ -4,6 +4,7 @@ import DataTable from '../components/DataTable.jsx';
 import { useData } from '../context/DataContext.jsx';
 import { enrolmentCounts } from '../data/sampleData.js';
 import { toCSV, downloadText } from '../lib/csv.js';
+import { api } from '../lib/api.js';
 import './DataManager.css';
 
 const TABS = [
@@ -42,6 +43,7 @@ export default function DataManager() {
   const [tab, setTab] = useState('courses');
   const [form, setForm] = useState({});
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [editing, setEditing] = useState(null); // id of the record being edited
   const enrolment = useMemo(() => enrolmentCounts(data), [data]);
   const totalCapacity = data.rooms.reduce((n, r) => n + r.capacity, 0);
@@ -84,6 +86,14 @@ export default function DataManager() {
     setForm({ ...row, ...(tab === 'students' && { courses: row.courses.join(', ') }) });
     setError('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const resetPassword = (row) => {
+    if (!window.confirm(`Reset the password of ${row.name} (${row.id}) to the default?`)) return;
+    api.resetPassword(row.id).then(
+      () => setNotice(`${row.id} can now log in with the default password.`),
+      (e) => setNotice(e.message)
+    );
   };
 
   const remove = (row) => {
@@ -140,6 +150,12 @@ export default function DataManager() {
         ))}
       </div>
 
+      {tab === 'students' && (
+        <p className="notice">
+          {notice || 'Every student gets a login automatically: their ID and the default password Student@123. They must change it on first login.'}
+        </p>
+      )}
+
       <section className="card">
         <form className="add-form" onSubmit={save}>
           {FORMS[tab].map((f) => (
@@ -168,6 +184,7 @@ export default function DataManager() {
           actions={(row) => (
             <>
               <button className="btn small-btn" onClick={() => edit(row)}>Edit</button>{' '}
+              {tab === 'students' && <><button className="btn small-btn" onClick={() => resetPassword(row)}>Reset password</button>{' '}</>}
               <button className="btn danger small-btn" onClick={() => remove(row)}>Delete</button>
             </>
           )}

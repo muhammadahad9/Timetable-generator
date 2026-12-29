@@ -6,6 +6,8 @@ import DataManager from './pages/DataManager.jsx';
 import Generate from './pages/Generate.jsx';
 import Timetable from './pages/Timetable.jsx';
 import Reports from './pages/Reports.jsx';
+import Requests from './pages/Requests.jsx';
+import Account from './pages/Account.jsx';
 
 const PAGES = {
   dashboard: Dashboard,
@@ -14,6 +16,8 @@ const PAGES = {
   generate: Generate,
   timetable: Timetable,
   reports: Reports,
+  requests: Requests,
+  account: Account,
 };
 
 const fromHash = () => {
@@ -21,7 +25,7 @@ const fromHash = () => {
   return NAV.some((n) => n.id === id) ? id : 'dashboard';
 };
 
-export default function App() {
+export default function App({ user, onLogout, onUser }) {
   const [page, setPage] = useState(fromHash);
 
   useEffect(() => {
@@ -37,9 +41,15 @@ export default function App() {
   const Page = PAGES[page];
   return (
     <div className="app">
-      <Sidebar current={page} onNavigate={navigate} />
+      <Sidebar current={page} onNavigate={navigate} user={user} onLogout={onLogout} />
       <main className="content">
-        <Page navigate={navigate} />
+        {user.defaultPassword && page !== 'account' && (
+          <div className="notice no-print">
+            You are using the default admin password.
+            <button className="btn" onClick={() => navigate('account')}>Change password</button>
+          </div>
+        )}
+        <Page navigate={navigate} user={user} onUser={onUser} />
       </main>
     </div>
   );

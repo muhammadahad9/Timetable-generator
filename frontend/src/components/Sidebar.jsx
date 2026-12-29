@@ -5,9 +5,11 @@ export const NAV = [
   { id: 'generate', label: 'Generate', icon: '⚙' },
   { id: 'timetable', label: 'Timetable', icon: '▤' },
   { id: 'reports', label: 'Reports', icon: '⎙' },
+  { id: 'requests', label: 'Student Requests', icon: '✉' },
+  { id: 'account', label: 'Change Password', icon: '⚿' },
 ];
 
-export default function Sidebar({ current, onNavigate }) {
+export default function Sidebar({ current, onNavigate, user, onLogout }) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -29,7 +31,10 @@ export default function Sidebar({ current, onNavigate }) {
           </button>
         ))}
       </nav>
-      <footer className="sidebar-foot">Advanced Programming project</footer>
+      <footer className="sidebar-foot">
+        <span>Signed in as <strong>{user.name}</strong></span>
+        <button className="nav-item" onClick={onLogout}>Log out</button>
+      </footer>
     </aside>
   );
 }

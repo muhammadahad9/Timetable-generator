@@ -13,7 +13,7 @@ def _db_path():
     return os.environ.get("TIMETABLE_DB", str(HERE.parent / "timetable.db"))
 
 
-def _connect():
+def connect():
     conn = sqlite3.connect(_db_path())
     conn.execute("CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL)")
     return conn
@@ -24,12 +24,12 @@ def seed_state():
 
 
 def load():
-    with closing(_connect()) as conn:
+    with closing(connect()) as conn:
         row = conn.execute("SELECT json FROM state WHERE id = 1").fetchone()
     return json.loads(row[0]) if row else seed_state()
 
 
 def save(state):
-    with closing(_connect()) as conn, conn:
+    with closing(connect()) as conn, conn:
         conn.execute("INSERT OR REPLACE INTO state (id, json) VALUES (1, ?)", (json.dumps(state),))
     return state

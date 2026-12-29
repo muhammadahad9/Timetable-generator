@@ -11,6 +11,8 @@ async function request(method, path, body) {
     throw new Error('Cannot reach the backend. Is it running on port 8000?');
   }
   if (!res.ok) {
+    // An expired session sends the user back to the login page.
+    if (res.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('signed-out'));
     const detail = (await res.json().catch(() => null))?.detail;
     const text = Array.isArray(detail)
       ? detail.map((d) => `${d.loc.slice(1).join('.')}: ${d.msg}`).join('; ')
@@ -21,6 +23,16 @@ async function request(method, path, body) {
 }
 
 export const api = {
+  me: () => request('GET', '/auth/me'),
+  login: (username, password) => request('POST', '/auth/login', { username, password }),
+  logout: () => request('POST', '/auth/logout'),
+  changePassword: (current, next) => request('POST', '/auth/password', { current, new: next }),
+  myTimetable: () => request('GET', '/me/timetable'),
+  myRequests: () => request('GET', '/me/requests'),
+  sendRequest: (body) => request('POST', '/me/requests', body),
+  requests: () => request('GET', '/requests'),
+  answerRequest: (id, status, reply) => request('PUT', `/requests/${id}`, { status, reply }),
+  resetPassword: (studentId) => request('POST', `/students/${encodeURIComponent(studentId)}/reset-password`),
   state: () => request('GET', '/state'),
   saveData: (data) => request('PUT', '/data', data),
   saveSchedule: (schedule) => request('PUT', '/schedule', schedule),

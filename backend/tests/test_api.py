@@ -8,7 +8,10 @@ from app.main import app
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("TIMETABLE_DB", str(tmp_path / "test.db"))
-    return TestClient(app)
+    client = TestClient(app)
+    login = client.post("/api/auth/login", json={"username": "admin", "password": "Admin@123"})
+    assert login.status_code == 200
+    return client
 
 
 @pytest.mark.parametrize("algorithm", ["dsatur", "welsh-powell"])
