@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import { useData } from '../context/DataContext.jsx';
-import { buildConflictGraph, generate } from '../lib/scheduler.js';
+import { buildConflictGraph } from '../lib/scheduler.js';
 import { enrolmentCounts } from '../data/sampleData.js';
 import './Generate.css';
 
@@ -26,7 +26,7 @@ function Sparkline({ values }) {
 }
 
 export default function Generate({ navigate }) {
-  const { data, setPeriod, setSchedule, setLastRun, lastRun } = useData();
+  const { data, setPeriod, generate, lastRun } = useData();
   const [algorithm, setAlgorithm] = useState('dsatur');
   const [iterations, setIterations] = useState(400);
   const [running, setRunning] = useState(false);
@@ -53,19 +53,10 @@ export default function Generate({ navigate }) {
   const run = () => {
     setRunning(true);
     setError('');
-    // Let the spinner paint before the (synchronous) solver runs.
-    setTimeout(() => {
-      try {
-        const out = generate(data, { algorithm, iterations: Number(iterations) });
-        setSchedule(out.schedule);
-        setLastRun({ ms: out.stats.ms, algorithm, at: new Date().toISOString(), stats: out.stats });
-        setResult(out.stats);
-      } catch (e) {
-        setError(e.message);
-      } finally {
-        setRunning(false);
-      }
-    }, 30);
+    generate({ algorithm, iterations: Number(iterations) })
+      .then((next) => setResult(next.lastRun.stats))
+      .catch((e) => setError(e.message))
+      .finally(() => setRunning(false));
   };
 
   const updateSlot = (i, value) => {

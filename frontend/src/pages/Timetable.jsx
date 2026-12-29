@@ -2,14 +2,13 @@ import { useMemo, useState } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import { useData } from '../context/DataContext.jsx';
 import { formatDay } from '../lib/constraints.js';
-import { moveExam } from '../lib/scheduler.js';
 import { enrolmentCounts } from '../data/sampleData.js';
 import './Timetable.css';
 
 const DEPT_COLOURS = ['#2f5bea', '#1f9d63', '#c7820a', '#8b3fd9', '#d63c8a', '#0f8fa3', '#6b7686'];
 
 export default function Timetable({ navigate }) {
-  const { data, schedule, setSchedule, report } = useData();
+  const { data, schedule, setSchedule, moveExam, report } = useData();
   const { period } = data;
   const [selected, setSelected] = useState(null);
   const [dept, setDept] = useState('all');
@@ -42,7 +41,7 @@ export default function Timetable({ navigate }) {
     setDragging(null);
     if (!exam || (exam.day === day && exam.slot === slot)) return;
     setHistory((h) => [...h, schedule]);
-    setSchedule(moveExam(schedule, data, dragging, day, slot));
+    moveExam(dragging, day, slot);
     setSelected(dragging);
   };
 

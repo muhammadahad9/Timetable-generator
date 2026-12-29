@@ -10,13 +10,18 @@ export function evaluate(schedule, data) {
   const hard = [];
   const soft = [];
   if (!schedule || schedule.length === 0) {
-    return { hard, soft, fitness: 0, quality: 0 };
+    return { hard, soft, softTotal: 0, fitness: 0, quality: 0 };
   }
   const { students, rooms, period } = data;
   const enrolment = enrolmentCounts(data);
   const roomById = Object.fromEntries(rooms.map((r) => [r.id, r]));
   const examOf = Object.fromEntries(schedule.map((e) => [e.courseId, e]));
   const slotsPerDay = period.slots.length;
+
+  // Every course needs an exam (e.g. a course added after the last run)
+  for (const c of data.courses) {
+    if (!examOf[c.id]) hard.push({ type: 'Not scheduled', courses: [c.id], message: `${c.id} has no exam slot yet` });
+  }
 
   // H5: inside exam period
   for (const e of schedule) {

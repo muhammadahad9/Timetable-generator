@@ -4,3 +4,7 @@ dist/
 .DS_Store
 .env
 *.pdf
+__pycache__/
+.venv/
+*.db
+.pytest_cache/

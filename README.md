@@ -5,8 +5,8 @@ enrolments, rooms and invigilators (graph colouring + optimisation).
 
 ## Status
 
-Phase 1 is the **frontend** (React + Vite). It runs on sample data in the browser;
-the Python/FastAPI backend comes next.
+Complete: React + Vite frontend and Python/FastAPI backend. Data and the
+timetable are saved in a SQLite file (`backend/timetable.db`).
 
 ## Team and branches
 
@@ -22,21 +22,45 @@ so the three branches merge into `main` without conflicts.
 
 ## Run it
 
+Needs Node.js 18+ and Python 3.10+.
+
+One command (builds the site, then serves everything on http://localhost:8000):
+
+```bash
+./start.sh      # Linux / macOS
+start.bat       # Windows
+```
+
+For development use two terminals:
+
+```bash
+pip install -r backend/requirements.txt
+python -m uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
 ```
 
-Open http://localhost:5173.
+API documentation: http://localhost:8000/docs
+
+Tests: `pip install -r backend/requirements-dev.txt && python -m pytest backend`
 
 ## Project structure
 
 ```
+backend/app/
+  main.py         REST API
+  scheduler.py    conflict graph, DSATUR / Welsh-Powell, rooms, invigilators, hill climbing
+  constraints.py  hard/soft constraint checker
+  store.py        SQLite persistence
+  seed.json       sample institutional data
 frontend/src/
-  components/   shared UI (Sidebar, PageHeader)
-  context/      DataContext: data, schedule and constraint report
-  data/         sample institutional data
-  lib/          constraints.js (hard/soft constraint checker)
+  components/   shared UI
+  context/      DataContext: loads and saves through the API
+  data/         sample data helpers
+  lib/          API client, constraint checker, CSV and export helpers
   pages/        one file per screen
 ```
