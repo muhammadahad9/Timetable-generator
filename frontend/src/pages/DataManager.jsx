@@ -42,6 +42,7 @@ export default function DataManager() {
   const [tab, setTab] = useState('courses');
   const [form, setForm] = useState({});
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState(null); // id of the record being edited
   const enrolment = useMemo(() => enrolmentCounts(data), [data]);
   const totalCapacity = data.rooms.reduce((n, r) => n + r.capacity, 0);
 
@@ -76,7 +77,17 @@ export default function DataManager() {
     ],
   }[tab];
 
+  const cancel = () => { setEditing(null); setForm({}); setError(''); };
+
+  const edit = (row) => {
+    setEditing(row.id);
+    setForm({ ...row, ...(tab === 'students' && { courses: row.courses.join(', ') }) });
+    setError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const remove = (row) => {
+    if (row.id === editing) cancel();
     let next = data[tab].filter((r) => r.id !== row.id);
     setCollection(tab, next);
     if (tab === 'courses') {
@@ -85,14 +96,14 @@ export default function DataManager() {
     }
   };
 
-  const add = (e) => {
+  const save = (e) => {
     e.preventDefault();
     const fields = FORMS[tab];
     for (const f of fields) {
       if (!String(form[f.key] ?? '').trim()) return setError(`${f.label} is required`);
     }
     const id = form.id.trim();
-    if (data[tab].some((r) => r.id === id)) return setError(`ID "${id}" already exists`);
+    if (!editing && data[tab].some((r) => r.id === id)) return setError(`ID "${id}" already exists`);
     let record = { ...form, id };
     if (tab === 'rooms') {
       record.capacity = Number(form.capacity);
@@ -103,9 +114,8 @@ export default function DataManager() {
       const unknown = record.courses.filter((c) => !data.courses.some((x) => x.id === c));
       if (unknown.length) return setError(`Unknown course(s): ${unknown.join(', ')}`);
     }
-    setCollection(tab, [...data[tab], record]);
-    setForm({});
-    setError('');
+    setCollection(tab, editing ? data[tab].map((r) => (r.id === editing ? record : r)) : [...data[tab], record]);
+    cancel();
   };
 
   const exportTab = () => {
@@ -124,14 +134,14 @@ export default function DataManager() {
 
       <div className="tabs">
         {TABS.map((t) => (
-          <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} onClick={() => { setTab(t.id); setForm({}); setError(''); }}>
+          <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} onClick={() => { setTab(t.id); cancel(); }}>
             {t.label} <span className="tab-count">{data[t.id].length}</span>
           </button>
         ))}
       </div>
 
       <section className="card">
-        <form className="add-form" onSubmit={add}>
+        <form className="add-form" onSubmit={save}>
           {FORMS[tab].map((f) => (
             <label key={f.key} className="field">
               {f.label}
@@ -139,11 +149,13 @@ export default function DataManager() {
                 type={f.type || 'text'}
                 placeholder={f.placeholder}
                 value={form[f.key] ?? ''}
+                disabled={editing !== null && f.key === 'id'}
                 onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
               />
             </label>
           ))}
-          <button className="btn primary" type="submit">Add</button>
+          <button className="btn primary" type="submit">{editing ? 'Save' : 'Add'}</button>
+          {editing && <button className="btn" type="button" onClick={cancel}>Cancel</button>}
         </form>
         {error && <p className="form-error">{error}</p>}
       </section>
@@ -153,7 +165,12 @@ export default function DataManager() {
           key={tab}
           columns={columns}
           rows={data[tab]}
-          actions={(row) => <button className="btn danger small-btn" onClick={() => remove(row)}>Delete</button>}
+          actions={(row) => (
+            <>
+              <button className="btn small-btn" onClick={() => edit(row)}>Edit</button>{' '}
+              <button className="btn danger small-btn" onClick={() => remove(row)}>Delete</button>
+            </>
+          )}
         />
       </section>
     </>
