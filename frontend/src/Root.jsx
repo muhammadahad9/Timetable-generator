@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import App from './App.jsx';
 import Login from './pages/Login.jsx';
 import StudentPortal from './pages/StudentPortal.jsx';
-import PasswordForm from './components/PasswordForm.jsx';
 import { DataProvider } from './context/DataContext.jsx';
 import { api } from './lib/api.js';
 import './auth.css';
@@ -31,18 +30,6 @@ export default function Root() {
       <DataProvider>
         <App user={user} onUser={setUser} onLogout={logout} />
       </DataProvider>
-    );
-  }
-  if (user.defaultPassword) {
-    return (
-      <div className="login-page single">
-        <div className="login-card">
-          <h2>Set your own password</h2>
-          <p className="muted">Welcome {user.name}. Change the default password to continue.</p>
-          <PasswordForm onDone={setUser} />
-          <button className="link" onClick={logout}>Log out</button>
-        </div>
-      </div>
     );
   }
   return <StudentPortal user={user} onUser={setUser} onLogout={logout} />;

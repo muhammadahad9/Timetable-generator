@@ -95,8 +95,6 @@ def admin_only(user=Depends(signed_in)):
 def student_only(user=Depends(signed_in)):
     if user["role"] != "student":
         raise HTTPException(403, "Only a student can do this")
-    if auth.describe(user)["defaultPassword"]:
-        raise HTTPException(403, "Change your default password first")
     return user
 
 

@@ -30,10 +30,10 @@ def test_nothing_is_open_without_login():
     assert client.post("/api/reset").status_code == 401
 
 
-def test_student_must_change_default_password_first():
+def test_password_change_is_optional():
     client, response = sign_in("s001", "Student@123")
     assert response.json()["defaultPassword"] is True
-    assert client.get("/api/me/timetable").status_code == 403
+    assert client.get("/api/me/timetable").status_code == 200
     client = student()
     table = client.get("/api/me/timetable").json()
     assert table["student"]["id"] == "S001" and table["exams"]

@@ -67,6 +67,13 @@ export default function StudentPortal({ user, onUser, onLogout }) {
 
         {notice && <p className="notice no-print">{notice}</p>}
 
+        {user.defaultPassword && tab !== 'password' && (
+          <p className="notice no-print">
+            You are using the default password. Changing it is optional.
+            <button className="btn" onClick={() => setTab('password')}>Change password</button>
+          </p>
+        )}
+
         {tab === 'timetable' && (
           <section className="card">
             <div className="card-head">

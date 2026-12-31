@@ -152,7 +152,7 @@ export default function DataManager() {
 
       {tab === 'students' && (
         <p className="notice">
-          {notice || 'Every student gets a login automatically: their ID and the default password Student@123. They must change it on first login.'}
+          {notice || 'Every student gets a login automatically: their ID and the default password Student@123. They can change it later if they want.'}
         </p>
       )}
 

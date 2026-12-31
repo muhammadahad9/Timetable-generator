@@ -51,8 +51,8 @@ npm run dev        # http://localhost:5173
 | Admin | `admin` | `Admin@123` |
 | Student | student ID, e.g. `S001` | `Student@123` |
 
-Students must change the default password on first login. The admin should change
-theirs too (Change Password). Forgotten admin password:
+Changing the default password is optional for students and the admin (Change
+Password). Forgotten admin password:
 `cd backend && ../.venv/bin/python -m app.auth`
 
 Passwords are stored hashed. This is a local project setup: put it behind HTTPS
